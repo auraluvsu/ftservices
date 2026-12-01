@@ -13,18 +13,18 @@ npm run dev
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the Vite dev server |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Type-check with `tsc --noEmit` |
-| `npm test` | Run the Vitest unit tests (API handler) |
-| `npm run format` | Format with oxfmt |
-| `npm run test:e2e` | Run the Playwright suite on all projects |
-| `npm run test:e2e:local` | Same, but skips WebKit (for distros missing its system libraries) |
-| `npm run test:e2e:ui` | Playwright UI mode |
-| `npm run test:e2e:report` | Open the last HTML report |
+| Command                   | What it does                                                      |
+| ------------------------- | ----------------------------------------------------------------- |
+| `npm run dev`             | Start the Vite dev server                                         |
+| `npm run build`           | Production build into `dist/`                                     |
+| `npm run preview`         | Serve the production build locally                                |
+| `npm run typecheck`       | Type-check with `tsc --noEmit`                                    |
+| `npm test`                | Run the Vitest unit tests (API handler)                           |
+| `npm run format`          | Format with oxfmt                                                 |
+| `npm run test:e2e`        | Run the Playwright suite on all projects                          |
+| `npm run test:e2e:local`  | Same, but skips WebKit (for distros missing its system libraries) |
+| `npm run test:e2e:ui`     | Playwright UI mode                                                |
+| `npm run test:e2e:report` | Open the last HTML report                                         |
 
 ## Project layout
 

@@ -8,13 +8,13 @@ The site is a single large `src/App.tsx` (React 19 + Vite 8 + Tailwind v4) with 
 
 ## Tooling decision
 
-| Layer | Tool | Why |
-|---|---|---|
-| Unit/component | **Vitest + React Testing Library + jsdom** | Native to Vite (reuses `vite.config.ts` and the `@` alias); fast |
-| End-to-end | **Playwright** (`@playwright/test`) | Auto-waiting, built-in test runner, multi-browser + mobile viewports, network mocking, trace viewer, CI-friendly |
-| Accessibility | **@axe-core/playwright** | Catches WCAG issues on every page cheaply |
-| API handler | **Vitest** (node environment) | `api/inquiry.ts` is a plain function; mock the mail client |
-| Puppeteer | **Not recommended** | It overlaps entirely with Playwright (same capabilities, Chromium-first, no built-in runner/assertions). Running both doubles the maintenance. The only reason to add it would be a standalone script such as a prerender or PDF job, which this project doesn't have. |
+| Layer          | Tool                                       | Why                                                                                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit/component | **Vitest + React Testing Library + jsdom** | Native to Vite (reuses `vite.config.ts` and the `@` alias); fast                                                                                                                                                                                                       |
+| End-to-end     | **Playwright** (`@playwright/test`)        | Auto-waiting, built-in test runner, multi-browser + mobile viewports, network mocking, trace viewer, CI-friendly                                                                                                                                                       |
+| Accessibility  | **@axe-core/playwright**                   | Catches WCAG issues on every page cheaply                                                                                                                                                                                                                              |
+| API handler    | **Vitest** (node environment)              | `api/inquiry.ts` is a plain function; mock the mail client                                                                                                                                                                                                             |
+| Puppeteer      | **Not recommended**                        | It overlaps entirely with Playwright (same capabilities, Chromium-first, no built-in runner/assertions). Running both doubles the maintenance. The only reason to add it would be a standalone script such as a prerender or PDF job, which this project doesn't have. |
 
 ## Phase 0 — Prerequisites (small, enables everything)
 
@@ -29,6 +29,7 @@ The site is a single large `src/App.tsx` (React 19 + Vite 8 + Tailwind v4) with 
 ## Phase 1 — Refactor for testability (minimal, optional but valuable)
 
 `App.tsx` exports only `App`, so components can't be tested in isolation. Do the least that helps:
+
 - Split out `QuoteForm`, `Header`, `Accordion` into `src/components/` (named exports), and move `pageData` to `src/data/pageData.ts`. Pure move, no behaviour change.
 - Fix the duplicate id: the textarea uses a fixed `id="message"` while other fields use `` `-${compact}` `` suffixes. Two non-compact forms on one page would collide, which also breaks label association. Use `useId()`.
 - Add `data-testid` only where no accessible role/label exists (e.g. the map container). Prefer `getByRole` / `getByLabel`.
@@ -38,6 +39,7 @@ If you'd rather not refactor, Phase 2 can be skipped and E2E will cover the same
 ## Phase 2 — Unit/component tests (Vitest + RTL)
 
 **QuoteForm** (`src/components/QuoteForm.test.tsx`) — highest value
+
 - Empty submit shows name, email and phone errors; no `fetch` call.
 - Invalid email (`a@b`) shows email error; valid email clears it.
 - Whitespace-only name/phone rejected.
@@ -58,6 +60,7 @@ If you'd rather not refactor, Phase 2 can be skipped and E2E will cover the same
 **LocationMap** — mock `react-leaflet` (jsdom has no layout engine); assert it renders with the right marker coordinates/popup text. Real rendering is covered in E2E.
 
 **API handler** (`tests/inquiry.test.ts`, node environment) — done; mocks `resend` and `@upstash/ratelimit`:
+
 - Non-POST → 405 with `Allow: POST`.
 - Missing name/email/phone or invalid email → 400.
 - Valid body → mail client called with `to` = `INQUIRY_TO`, `replyTo` = customer, HTML-escaped content (`<script>` in message is escaped), CR/LF stripped from subject and reply-to name (header injection).
@@ -96,6 +99,7 @@ Guidelines: role/label locators only; no `waitForTimeout`; each test independent
 ## Phase 4 — CI
 
 Add `.github/workflows/test.yml` (alongside `claude-review.yml`), on `pull_request` and push to `master`:
+
 - Job `unit`: checkout → setup-node (version from `.mise.toml`) → `npm ci` → `npm run typecheck` → `npm test -- --coverage`.
 - Job `e2e`: `npm ci` → cache `~/.cache/ms-playwright` → `npx playwright install --with-deps` → `npm run test:e2e`; upload `playwright-report/` and traces as artifacts on failure.
 - Make both required checks on `master` in GitHub branch protection.

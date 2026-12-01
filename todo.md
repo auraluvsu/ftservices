@@ -5,6 +5,7 @@
 Context: `api/inquiry.ts` now sends through Resend from `website@ftserviceshayes.com` (override with `INQUIRY_FROM`).
 
 Plan:
+
 - [x] Create a Resend account and add the domain `ftserviceshayes.com`
 - [x] Add the DNS records Resend provides (DKIM TXT, SPF TXT, MX on `send.` subdomain). Merge with any existing SPF record rather than adding a second one
 - [ ] Create a send-only API key
@@ -16,6 +17,7 @@ Plan:
 - [x] Spam protection: honeypot field and per-IP rate limiting (Upstash)
 
 Notes:
+
 - The From address does not need to be a real mailbox; Reply-To already points at the customer.
 - Free tier: ~3,000 emails/month, 100/day.
 
